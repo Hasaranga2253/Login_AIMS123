@@ -1,9 +1,11 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 import AuthLayout from "../layouts/AuthLayout";
 import Input from "../components/Input";
 import Button from "../components/Button";
+
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
 
 function Register() {
   const [username, setUsername] =
@@ -27,6 +29,8 @@ function Register() {
 
   const [loading, setLoading] =
     useState(false);
+
+  const navigate = useNavigate();
 
   const handleRegister = async (
     e: React.FormEvent<HTMLFormElement>
@@ -53,21 +57,34 @@ function Register() {
     try {
       setLoading(true);
 
-      // Backend API later
+      const response = await fetch(
+        `${API_BASE_URL}/api/auth/register`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            username,
+            email,
+            password,
+          }),
+        }
+      );
 
-      console.log({
-        username,
-        email,
-        password,
-      });
+      const data = await response.json();
 
-      setTimeout(() => {
+      if (!response.ok) {
+        setError(data.message || "Registration failed");
         setLoading(false);
-      }, 1000);
+        return;
+      }
 
+      setLoading(false);
+      navigate("/");
     } catch (err) {
       setLoading(false);
-      setError("Registration failed");
+      setError("Registration failed. Please try again.");
     }
   };
 
